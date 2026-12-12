@@ -9,7 +9,9 @@
 
 ## Запуск
 Нужен .NET 10 SDK. На macOS F1 — это Fn+F1, вместо Ctrl в сочетаниях можно нажимать Cmd.
+
     dotnet run --project CalTracker.Gui
+    
     dotnet run --project CalTracker.Cli -- help
 
 ## Пример для демонстрации
