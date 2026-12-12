@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="CalTracker.Core/CalTracker.Core.csproj" />
+  <Project Path="CalTracker.Gui/CalTracker.Gui.csproj" />
+  <Project Path="CalTracker.Cli/CalTracker.Cli.csproj" />
+</Solution>

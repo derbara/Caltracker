@@ -1,0 +1,110 @@
+<Window x:Class="CalTracker.Gui.MainWindow" xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="CalTracker" Width="1080" Height="780" MinWidth="960" MinHeight="680" KeyDown="OnKey">
+ <DockPanel Margin="20">
+  <!-- Шапка: название, файл и основные действия -->
+  <DockPanel DockPanel.Dock="Top" Margin="0,0,0,20">
+   <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+    <Button Content="Сохранить как…" Click="SaveClick"/>
+    <Button Content="Открыть…" Click="OpenClick"/>
+    <Button Content="Справка" Click="HelpClick"/>
+   </StackPanel>
+   <StackPanel VerticalAlignment="Center" Spacing="2">
+    <TextBlock Text="CalTracker" FontSize="22" FontWeight="SemiBold"/>
+    <TextBlock x:Name="FileInfo" FontSize="12" Opacity="0.6"/>
+   </StackPanel>
+  </DockPanel>
+
+  <TabControl>
+   <!-- Дневник -->
+   <TabItem Header="Дневник">
+    <Grid ColumnDefinitions="300,*" Margin="0,12,0,0">
+     <StackPanel Spacing="10" Margin="0,0,24,0">
+      <DockPanel>
+       <Button DockPanel.Dock="Left" Content="‹" Click="PrevMonth" Width="36"/>
+       <Button DockPanel.Dock="Right" Content="›" Click="NextMonth" Width="36"/>
+       <TextBlock x:Name="MonthTitle" FontSize="16" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+      </DockPanel>
+      <UniformGrid x:Name="CalendarGrid" Columns="7"/>
+      <TextBlock Text="Жёлтый — меньше нормы, зелёный — в норме, красный — выше нормы" TextWrapping="Wrap" HorizontalAlignment="Center" FontSize="12" Opacity="0.7"/>
+      <Border CornerRadius="10" Padding="14" Margin="0,8,0,0" Background="#14808080">
+       <TextBlock x:Name="ProfileInfo" TextWrapping="Wrap" LineHeight="20"/>
+      </Border>
+     </StackPanel>
+
+     <DockPanel Grid.Column="1">
+      <StackPanel DockPanel.Dock="Top" Spacing="12">
+       <TextBlock x:Name="DayTitle" FontSize="18" FontWeight="SemiBold"/>
+       <UniformGrid x:Name="Cards" Columns="2"/>
+       <WrapPanel>
+        <ComboBox x:Name="FoodBox" Width="200"/>
+        <TextBox x:Name="GramsBox" Width="90" Text="100" Margin="8,0,0,0" Watermark="граммы"/>
+        <ComboBox x:Name="MealBox" Width="130" Margin="8,0,0,0"/>
+        <Button x:Name="AddButton" Content="Добавить" Click="AddClick" Margin="8,0,0,0" Foreground="White"/>
+       </WrapPanel>
+      </StackPanel>
+      <DockPanel DockPanel.Dock="Top" Margin="0,16,0,8">
+       <TextBlock Text="Записи за день" FontWeight="SemiBold" VerticalAlignment="Center"/>
+       <Button DockPanel.Dock="Right" Content="Удалить запись" Click="DeleteClick"/>
+      </DockPanel>
+      <WrapPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
+       <TextBox x:Name="DishBox" Width="220" Watermark="Название блюда"/>
+       <Button Content="Сохранить приём как блюдо" Click="DishClick" Margin="8,0,0,0"/>
+      </WrapPanel>
+      <TextBlock DockPanel.Dock="Bottom" Margin="0,8,0,0" FontSize="12" Opacity="0.7" TextWrapping="Wrap"
+                 Text="Соберёт все записи выбранного приёма пищи за этот день в одно блюдо. Блюдо появится в списке продуктов и в выборе продукта для записи."/>
+      <ListBox x:Name="EntryList"/>
+     </DockPanel>
+    </Grid>
+   </TabItem>
+
+   <!-- Продукты -->
+   <TabItem Header="Продукты">
+    <DockPanel Margin="0,12,0,0">
+     <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+      <TextBox x:Name="PName" Width="200" Watermark="Название"/>
+      <TextBox x:Name="PKcal" Width="90" Watermark="ккал на 100 г" Margin="8,0,0,0"/>
+      <TextBox x:Name="PProt" Width="70" Watermark="Белки" Margin="8,0,0,0"/>
+      <TextBox x:Name="PFat" Width="70" Watermark="Жиры" Margin="8,0,0,0"/>
+      <TextBox x:Name="PCarb" Width="70" Watermark="Углеводы" Margin="8,0,0,0"/>
+      <Button Content="Добавить продукт" Click="ProductClick" Margin="8,0,0,0"/>
+     </WrapPanel>
+     <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+      <TextBlock Text="Список продуктов" FontWeight="SemiBold" VerticalAlignment="Center"/>
+      <Button DockPanel.Dock="Right" Content="Удалить продукт" Click="DeleteProductClick"/>
+     </DockPanel>
+     <ListBox x:Name="FoodList"/>
+    </DockPanel>
+   </TabItem>
+
+   <!-- Профиль -->
+   <TabItem Header="Профиль">
+    <ScrollViewer>
+     <StackPanel Width="300" HorizontalAlignment="Left" Spacing="6" Margin="0,12,0,0">
+      <TextBlock Text="Пол"/><ComboBox x:Name="SexBox" HorizontalAlignment="Stretch"/>
+      <TextBlock Text="Возраст" Margin="0,6,0,0"/><TextBox x:Name="AgeBox"/>
+      <TextBlock Text="Рост, см" Margin="0,6,0,0"/><TextBox x:Name="HeightBox"/>
+      <TextBlock Text="Вес, кг" Margin="0,6,0,0"/><TextBox x:Name="WeightBox"/>
+      <TextBlock Text="Активность (от 1,2 до 1,9)" Margin="0,6,0,0"/><TextBox x:Name="ActivityBox"/>
+      <TextBlock Text="Цель" Margin="0,6,0,0"/><ComboBox x:Name="GoalBox" HorizontalAlignment="Stretch"/>
+      <Button Content="Рассчитать норму" Click="ProfileClick" Margin="0,14,0,0"/>
+     </StackPanel>
+    </ScrollViewer>
+   </TabItem>
+
+   <!-- Настройки -->
+   <TabItem Header="Настройки">
+    <StackPanel Width="340" HorizontalAlignment="Left" Spacing="8" Margin="0,12,0,0">
+     <TextBlock Text="Оформление" FontSize="16" FontWeight="SemiBold"/>
+     <TextBlock Text="Цвет акцента" Margin="0,4,0,0"/>
+     <ComboBox x:Name="AccentBox" HorizontalAlignment="Stretch" SelectionChanged="AccentChanged"/>
+     <TextBlock Text="Тема" Margin="0,8,0,0"/>
+     <TextBlock x:Name="ThemeInfo"/>
+     <Button Content="Переключить светлую и тёмную тему" Click="ThemeClick" HorizontalAlignment="Stretch"/>
+     <TextBlock Text="Данные" FontSize="16" FontWeight="SemiBold" Margin="0,20,0,0"/>
+     <TextBlock Text="Все изменения сохраняются автоматически в открытый файл. Другой файл можно выбрать через «Сохранить как…» или «Открыть…»." TextWrapping="Wrap" Opacity="0.8"/>
+    </StackPanel>
+   </TabItem>
+  </TabControl>
+ </DockPanel>
+</Window>

@@ -1,0 +1,6 @@
+bin/
+obj/
+.vs/
+*.user
+caltracker.json
+caltracker.json.tmp
