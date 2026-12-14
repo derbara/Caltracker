@@ -11,7 +11,7 @@ public class MifflinStJeorCalculator : INormCalculator // реализация �
         double bmr = 10 * p.Weight + 6.25 * p.Height - 5 * p.Age + (p.Sex == Sex.Мужской ? 5 : -161);
         double k = p.Goal switch { Goal.Похудение => 0.85, Goal.Набор => 1.15, _ => 1 };
         double kcal = bmr * p.Activity * k;
-        return new(kcal, kcal * 0.30 / 4, kcal * 0.30 / 9, kcal * 0.40 / 4);
+        return new(kcal, kcal * 0.30 / 4, kcal * 0.30 / 9, kcal * 0.40 / 4); // 30% белков, 30% жиров, 40% углеводов
     }
 }
 
@@ -30,23 +30,23 @@ public class JsonStateStorage : IStateStorage // реализация интер
         var full = Path.GetFullPath(path);
         Directory.CreateDirectory(Path.GetDirectoryName(full)!);
         var tmp = full + ".tmp";
-        File.WriteAllText(tmp, JsonSerializer.Serialize(s, Options));
+        File.WriteAllText(tmp, JsonSerializer.Serialize(s, Options)); // пересоздаем файл, чтобы не оставались старые данные в конце файла
         File.Move(tmp, full, overwrite: true);
     }
 
-    public AppState Load(string path) =>
+    public AppState Load(string path) => // загружаем состояние приложения из JSON-файла
         JsonSerializer.Deserialize<AppState>(File.ReadAllText(path), Options)
         ?? throw new InvalidDataException("Пустой файл состояния");
 }
 
 public class Tracker(IStateStorage? storage = null, INormCalculator? calculator = null) // основной сервис приложения, который хранит состояние и предоставляет методы для работы с ним
 {
-    readonly IStateStorage _storage = storage ?? new JsonStateStorage();
+    readonly IStateStorage _storage = storage ?? new JsonStateStorage(); 
     readonly INormCalculator _calc = calculator ?? new MifflinStJeorCalculator();
 
-    public AppState State { get; private set; } = CreateDefault();
-    public event EventHandler? Changed;
-    public event EventHandler<DateOnly>? LimitExceeded;
+    public AppState State { get; private set; } = CreateDefault(); //
+    public event EventHandler? Changed; // событие, которое вызывается при изменении состояния приложения
+    public event EventHandler<DateOnly>? LimitExceeded; // событие, которое вызывается, когда суммарная калорийность за день превышает норму. Аргумент — дата, за которую превышена норма
 
     public Nutrition Norm => _calc.Calculate(State.Profile);
     public IEnumerable<FoodItem> Foods => State.Products.Cast<FoodItem>().Concat(State.Dishes).OrderBy(f => f.Name);

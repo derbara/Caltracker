@@ -8,7 +8,7 @@ public partial class App : Application // основной класс прило
 {
     public override void Initialize() => AvaloniaXamlLoader.Load(this);
 
-    public override void OnFrameworkInitializationCompleted()
+    public override void OnFrameworkInitializationCompleted() // вызывается после инициализации фреймворка Avalonia. Здесь мы создаём главное окно приложения
     {
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
             desktop.MainWindow = new MainWindow();

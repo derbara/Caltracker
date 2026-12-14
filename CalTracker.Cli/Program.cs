@@ -21,11 +21,11 @@ try // точка входа в приложение. Разбирает арг�
 
     var t = new Tracker();
     if (File.Exists(file)) t.Load(file);
-    var today = DateOnly.FromDateTime(DateTime.Today);
+    var today = DateOnly.FromDateTime(DateTime.Today); // текущая дата, чтобы по умолчанию использовать её в командах, где дата не указана
     DateOnly Date(int n) => a.Count > n ? DateOnly.Parse(a[n]) : today;
     t.LimitExceeded += (_, d) => Console.WriteLine($"Внимание: превышена норма калорий за {d}");
 
-    switch (a.FirstOrDefault()?.ToLower()) 
+    switch (a.FirstOrDefault()?.ToLower())  // выбираем команду из аргументов командной строки и вызываем соответствующий метод сервиса Tracker
     {
         case "products": foreach (var f in t.Foods) Console.WriteLine(f); break;
         case "add-product":

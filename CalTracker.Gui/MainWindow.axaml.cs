@@ -23,7 +23,7 @@ public partial class MainWindow : Window
 
     readonly Tracker _t = new();
     string _path = "caltracker.json";
-    DateOnly _date = DateOnly.FromDateTime(DateTime.Today);
+    DateOnly _date = DateOnly.FromDateTime(DateTime.Today); // выбранная дата в календаре. По умолчанию — сегодня
     DateOnly Date => _date;
     MealType Meal => (MealType)MealBox.SelectedItem!;
 
@@ -70,13 +70,13 @@ public partial class MainWindow : Window
         return w.ShowDialog<bool>(this);
     }
 
-    async Task Try(Action action)
+    async Task Try(Action action) // обёртка для вызова метода с обработкой исключений. Ошибку показываем в MessageBox
     {
         try { action(); }
         catch (Exception ex) { await Message("Ошибка: " + ex.Message); }
     }
 
-    void Refresh()
+    void Refresh() // обновляет экран, перечитывая данные из сервиса Tracker. Вызывается после любого изменения состояния приложения
     {
         var selected = FoodBox.SelectedItem as string;
         var foods = _t.Foods.ToList();
@@ -109,7 +109,7 @@ public partial class MainWindow : Window
         ThemeInfo.Text = s.DarkTheme ? "Сейчас: тёмная тема" : "Сейчас: светлая тема";
     }
 
-    void DrawDay()
+    void DrawDay() // рисует карточки с суммарной калорийностью и КБЖУ за день, а также прогресс-бары
     {
         Nutrition total = _t.Total(Date), norm = _t.Norm;
         DayTitle.Text = Date.ToString("d MMMM, dddd", Ru);
@@ -120,7 +120,7 @@ public partial class MainWindow : Window
         Cards.Children.Add(Card("Углеводы", total.Carbs, norm.Carbs, "г", "#2563EB"));
     }
 
-    static Border Card(string title, double eaten, double norm, string unit, string color)
+    static Border Card(string title, double eaten, double norm, string unit, string color) // создаёт карточку с прогресс-баром и текстом. Аргументы: заголовок, съедено, норма, единица измерения, цвет
     {
         var panel = new StackPanel { Spacing = 4 };
         void Text(string text, double size) => panel.Children.Add(
@@ -167,7 +167,7 @@ public partial class MainWindow : Window
     void PrevMonth(object? s, RoutedEventArgs e) { _date = _date.AddMonths(-1); Refresh(); }
     void NextMonth(object? s, RoutedEventArgs e) { _date = _date.AddMonths(1); Refresh(); }
 
-    async void AddClick(object? s, RoutedEventArgs e) => await Try(() =>
+    async void AddClick(object? s, RoutedEventArgs e) => await Try(() => // добавление записи в дневник питания. Аргументы: дата, приём пищи, название продукта/блюда, количество граммов
         _t.AddEntry(Date, Meal, FoodBox.SelectedItem as string ?? "", Num.Parse(GramsBox.Text ?? "")));
 
     void DeleteClick(object? s, RoutedEventArgs e)
@@ -177,7 +177,7 @@ public partial class MainWindow : Window
     void DeleteProductClick(object? s, RoutedEventArgs e)
     { if (FoodList.SelectedItem is FoodItem food) _t.RemoveFood(food); }
 
-    async void DishClick(object? s, RoutedEventArgs e)
+    async void DishClick(object? s, RoutedEventArgs e) // создаёт блюдо из всех записей выбранного приёма пищи за день. Аргументы: дата, приём пищи, название блюда
     {
         try
         {
@@ -192,11 +192,11 @@ public partial class MainWindow : Window
         catch (Exception ex) { await Message("Не удалось создать блюдо: " + ex.Message); }
     }
 
-    async void ProductClick(object? s, RoutedEventArgs e) => await Try(() => _t.AddProduct(PName.Text ?? "",
+    async void ProductClick(object? s, RoutedEventArgs e) => await Try(() => _t.AddProduct(PName.Text ?? "", // добавление нового продукта в список продуктов. Аргументы: название продукта, энергетическая ценность на 100 г
         new(Num.Parse(PKcal.Text ?? ""), Num.Parse(PProt.Text ?? ""),
             Num.Parse(PFat.Text ?? ""), Num.Parse(PCarb.Text ?? ""))));
 
-    async void ProfileClick(object? s, RoutedEventArgs e) => await Try(() =>
+    async void ProfileClick(object? s, RoutedEventArgs e) => await Try(() => // обновление профиля пользователя. Аргументы: возраст, рост, вес, коэффициент активности, пол, цель
     {
         int age = int.Parse(AgeBox.Text ?? "");
         double h = Num.Parse(HeightBox.Text ?? ""), w = Num.Parse(WeightBox.Text ?? ""),
@@ -218,7 +218,7 @@ public partial class MainWindow : Window
         if (file?.TryGetLocalPath() is { } path) await Try(() => { _t.Save(path); _path = path; Refresh(); });
     }
 
-    async void OpenClick(object? s, RoutedEventArgs e)
+    async void OpenClick(object? s, RoutedEventArgs e) // открыть другой файл с данными и переключиться на него
     {
         var files = await StorageProvider.OpenFilePickerAsync(new() { FileTypeFilter = Json });
         if (files.Count > 0 && files[0].TryGetLocalPath() is { } path)
@@ -250,7 +250,7 @@ public partial class MainWindow : Window
         "Пример: dotnet run --project CalTracker.Gui -- --file demo.json\n" +
         "Консоль: dotnet run --project CalTracker.Cli -- help");
 
-    void OnKey(object? s, KeyEventArgs e)
+    void OnKey(object? s, KeyEventArgs e) // горячие клавиши для быстрого доступа к функциям приложения. Аргументы: нажатая клавиша, модификаторы
     {
         bool cmd = e.KeyModifiers is KeyModifiers.Meta or KeyModifiers.Control;
         if (e.Key == Key.F1) HelpClick(s, e);
